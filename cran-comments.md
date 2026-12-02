@@ -16,12 +16,10 @@ to a specific number within a function (R/contamination.R). In this version:
 
 * macOS 27 (aarch64-apple-darwin23, Apple Silicon), R 4.6.0 (local, 1.0.2)
 * macOS 15 (aarch64-apple-darwin23), R 4.6.2 (GitHub Actions)
-* Ubuntu 24.04 (x86_64-pc-linux-gnu), R-devel (2026-11-07 r90850), R 4.6.2 and
+* Ubuntu 26.04 (x86_64-pc-linux-gnu), R-devel (2026-11-30 r91009), R 4.6.2 and
   R 4.5.3 (GitHub Actions)
-* Windows Server (x86_64-w64-mingw32), R-devel (2026-11-07 r90850 ucrt) and
+* Windows Server 2025 (x86_64-w64-mingw32), R-devel (2026-11-17 r90926 ucrt) and
   R 4.6.2 ucrt (GitHub Actions)
-* Windows Server 2022 (x86_64-w64-mingw32), R-devel (2026-11-07 r90850 ucrt)
-  (win-builder)
 
 ## R CMD check results
 
