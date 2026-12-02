@@ -27,7 +27,7 @@ catmech_compare_strategies(
   predictors = NULL,
   family = stats::gaussian(),
   m = 10L,
-  seed = 123L,
+  seed = NULL,
   conf_level = 0.95,
   agreement_tol = 1,
   cluster = NULL,
@@ -77,7 +77,11 @@ catmech_compare_strategies(
 
 - seed:
 
-  Random seed for reproducible imputation (default 123L).
+  \`NULL\` (the default) uses the session's random-number stream, so
+  calling \[set.seed()\] first reproduces the run, and repeated calls
+  differ. A nonnegative integer sets the seed for this call only and
+  then restores the caller's stream. The same seed is passed to each
+  strategy.
 
 - conf_level:
 

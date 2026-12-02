@@ -7,7 +7,14 @@ is chosen.
 ## Usage
 
 ``` r
-catmech_recording_audit(data, value, reference, by = NULL, agreement_tol = 0)
+catmech_recording_audit(
+  data,
+  value,
+  reference,
+  by = NULL,
+  agreement_tol = 0,
+  seed = NULL
+)
 ```
 
 ## Arguments
@@ -32,6 +39,13 @@ catmech_recording_audit(data, value, reference, by = NULL, agreement_tol = 0)
 
   Recorded values within this distance of the reference count as
   correct. See \[catmech_contamination()\].
+
+- seed:
+
+  Used only when an exact test of heterogeneity runs out of workspace
+  and its p-value is simulated. \`NULL\` (the default) draws that
+  simulation from the session's random-number stream; a nonnegative
+  integer sets the seed for it and then restores the caller's stream.
 
 ## Value
 

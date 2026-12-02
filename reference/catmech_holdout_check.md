@@ -13,7 +13,7 @@ catmech_holdout_check(
   folds = 5L,
   m = 40L,
   level = 0.9,
-  seed = 1L,
+  seed = NULL,
   fold_by = c("row", "cluster")
 )
 ```
@@ -39,7 +39,10 @@ catmech_holdout_check(
 
 - seed:
 
-  Nonnegative integer seed. Caller RNG is preserved.
+  \`NULL\` (the default) uses the session's random-number stream, so
+  calling \[set.seed()\] first reproduces the run, and repeated calls
+  differ. A nonnegative integer sets the seed for this call only and
+  then restores the caller's stream.
 
 - fold_by:
 

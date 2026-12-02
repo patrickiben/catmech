@@ -1,10 +1,52 @@
 # Changelog
 
+## catmech 1.0.2
+
+Resubmission to CRAN. Its review of 1.0.1 asked that no function set a
+seed to a specific number. Every function now sets the seed only when
+its caller passes one.
+
+- Every `seed` argument now defaults to `NULL`: in
+  [`catmech_model()`](https://patrickiben.github.io/catmech/reference/catmech_model.md),
+  [`catmech_impute()`](https://patrickiben.github.io/catmech/reference/catmech_impute.md),
+  [`catmech_pmm()`](https://patrickiben.github.io/catmech/reference/catmech_pmm.md),
+  [`catmech_reference()`](https://patrickiben.github.io/catmech/reference/catmech_reference.md),
+  [`catmech_contamination()`](https://patrickiben.github.io/catmech/reference/catmech_contamination.md),
+  [`catmech_holdout_check()`](https://patrickiben.github.io/catmech/reference/catmech_holdout_check.md),
+  [`catmech_audit_plan()`](https://patrickiben.github.io/catmech/reference/catmech_audit_plan.md),
+  [`catmech_audit_power()`](https://patrickiben.github.io/catmech/reference/catmech_audit_power.md),
+  [`catmech_compare_strategies()`](https://patrickiben.github.io/catmech/reference/catmech_compare_strategies.md)
+  and
+  [`simulate_catmech_lab()`](https://patrickiben.github.io/catmech/reference/simulate_catmech_lab.md).
+  With `NULL` a function uses the session’s random-number stream, so
+  calling [`set.seed()`](https://rdrr.io/r/base/Random.html) first
+  reproduces a run and repeated calls differ. A number sets the seed for
+  that call and then restores the caller’s stream, as before.
+- Calls that pass a seed give the same results as in 1.0.1. Calls that
+  relied on the old fixed defaults (1, 42 or 123) now draw from the
+  session’s stream; pass the old value to reproduce them.
+- Manifests record `seed` as `NA` when no seed was given.
+- [`catmech_recording_audit()`](https://patrickiben.github.io/catmech/reference/catmech_recording_audit.md)
+  gains `seed`. When an exact test of heterogeneity runs out of
+  workspace, its p-value is simulated. That simulation used a fixed seed
+  of 1; it now uses the caller’s seed, or the session’s stream, and
+  inside
+  [`catmech_contamination()`](https://patrickiben.github.io/catmech/reference/catmech_contamination.md)
+  the model’s seed. Such a simulated p-value is the one result that can
+  differ from 1.0.1 for the same seed.
+- [`catmech_marginal_sensitivity_grid()`](https://patrickiben.github.io/catmech/reference/catmech_marginal_sensitivity_grid.md)
+  no longer fails when the base fit was run without a seed: its refits
+  then draw from the session’s stream.
+- The vignette passes `seed = 42` to
+  [`catmech_audit_power()`](https://patrickiben.github.io/catmech/reference/catmech_audit_power.md),
+  so its output is unchanged.
+
 ## catmech 1.0.1
 
 Fixes from a review of 1.0.0 on 2026-11-07; evidence and the scripts
-that reproduce it are in `validation/REVIEW_FIXES_2026-11-07.md`. Not
-submitted to CRAN.
+that reproduce it are in `validation/REVIEW_FIXES_2026-11-07.md`.
+Submitted to CRAN on 2026-11-09 and returned for the seed change in
+1.0.2.
 
 - [`catmech_compare_strategies()`](https://patrickiben.github.io/catmech/reference/catmech_compare_strategies.md)
   now keeps the analysis outcome among the imputation predictors it

@@ -24,7 +24,7 @@ catmech_audit_plan(
   conf_level = 0.95,
   bootstrap = 500L,
   m = 20L,
-  seed = 1L
+  seed = NULL
 )
 ```
 
@@ -82,7 +82,10 @@ catmech_audit_plan(
 
 - seed:
 
-  Nonnegative integer seed. The caller's RNG state is restored.
+  \`NULL\` (the default) uses the session's random-number stream, so
+  calling \[set.seed()\] first reproduces the run, and repeated calls
+  differ. A nonnegative integer sets the seed for this call only and
+  then restores the caller's stream.
 
 ## Value
 

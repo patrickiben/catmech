@@ -13,7 +13,7 @@ interval coverage.
 ## Usage
 
 ``` r
-catmech_impute(data, spec, predictors, m = 20L, seed = 1L)
+catmech_impute(data, spec, predictors, m = 20L, seed = NULL)
 ```
 
 ## Arguments
@@ -38,7 +38,11 @@ catmech_impute(data, spec, predictors, m = 20L, seed = 1L)
 
 - seed:
 
-  Nonnegative integer random seed. The caller's RNG is restored.
+  \`NULL\` (the default) uses the session's random-number stream, so
+  calling \[set.seed()\] first reproduces the run, and repeated calls
+  differ. A nonnegative integer sets the seed for this call only and
+  then restores the caller's stream. The manifest records the seed, or
+  \`NA\` when none was given.
 
 ## Value
 

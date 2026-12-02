@@ -22,7 +22,7 @@ catmech_model(
   category_mode = c("ignore", "exact", "noisy"),
   confusion = NULL,
   m = 20L,
-  seed = 1L,
+  seed = NULL,
   burnin = 200L,
   iterations = 400L,
   chains = 4L
@@ -90,7 +90,11 @@ catmech_model(
 
 - seed:
 
-  Nonnegative integer seed. The caller's RNG state is restored.
+  \`NULL\` (the default) uses the session's random-number stream, so
+  calling \[set.seed()\] first reproduces the run, and repeated calls
+  differ. A nonnegative integer sets the seed for this call only and
+  then restores the caller's stream. The manifest records the seed, or
+  \`NA\` when none was given.
 
 - burnin:
 

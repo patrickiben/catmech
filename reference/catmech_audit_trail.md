@@ -85,7 +85,7 @@ trail <- catmech_audit_trail(res, pooled = pooled)
 print(trail)
 #> # Catmech Audit Trail & Provenance Report
 #> 
-#> **Generated:** 2026-11-08T22:52:47Z UTC | **Catmech Version:** 1.0.1
+#> **Generated:** 2026-12-02T18:10:36Z UTC | **Catmech Version:** 1.0.2
 #> **R Version:** 4.6.2 | **Platform:** x86_64-pc-linux-gnu
 #> 
 #> ---
@@ -96,8 +96,8 @@ print(trail)
 #> - **Assumption Specification Hash:** `0d01fc948329eb1374ac3e7a605d2d654b5029a26059bf334c5523074d21396d`
 #> - **Completed Dataset Checksums:**
 #> 
-#>   - Completion `m=1`: `66e25c1df2d231868f37c76cb6c2dc8ff51e6c6e4c2d15e86faedbaa713958f0`
-#>   - Completion `m=2`: `502dfc01798a93b727b4356ea205b8e8e44040933c474441e2fa40dd5fc5032f`
+#>   - Completion `m=1`: `47ed34f02d1843e3aed75bf73ba64d74aba8e3079c94272757631d4d1c6230e5`
+#>   - Completion `m=2`: `a0f101cac7b3e322df69db32482a428947d8d2e4f528647e7c8ff8ab587e4328`
 #> 
 #> ## 2. Cohort Specification & Imputation Profile
 #> 

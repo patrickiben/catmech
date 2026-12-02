@@ -27,7 +27,7 @@ evidence and its limits.
 
 ## 1. Simulating a Multi-Center Clinical Registry
 
-We simulate a realistic 10-hospital clinical registry with $N = 250$
+We simulate a realistic 10-hospital clinical registry with $`N = 250`$
 patients. Each patient has: \* An audited gold-standard reference
 measurement (`lab_true`). \* A recorded measurement (`lab_value`)
 corrupted in a fraction of patients. \* Patient covariates (`age`,
@@ -130,9 +130,9 @@ print(fit_contam)
 #>   Model convergence: passed
 ```
 
-The MCMC sampler generates $m = 4$ completions of the target biomarker,
-reflecting parameter uncertainty. Four keeps this vignette fast; use 20
-or more in practice.
+The MCMC sampler generates $`m = 4`$ completions of the target
+biomarker, reflecting parameter uncertainty. Four keeps this vignette
+fast; use 20 or more in practice.
 
 ------------------------------------------------------------------------
 
@@ -189,7 +189,8 @@ pwr <- catmech_audit_power(
   target_ratio = 1.25,
   power_target = 0.80,
   error_rate = 0.12,
-  correlation = 0.82
+  correlation = 0.82,
+  seed = 42
 )
 print(pwr)
 #> -- Catmech Audit-Size Planning Aid (not validated) --
@@ -381,7 +382,7 @@ trail <- catmech_audit_trail(
 cat(substr(as.character(trail), 1, 1200), "\n... [truncated for display]")
 #> # Catmech Audit Trail & Provenance Report
 #> 
-#> **Generated:** 2026-11-08T22:53:13Z UTC | **Catmech Version:** 1.0.1
+#> **Generated:** 2026-12-02T18:10:55Z UTC | **Catmech Version:** 1.0.2
 #> **R Version:** 4.6.2 | **Platform:** x86_64-pc-linux-gnu
 #> 
 #> ---
@@ -392,10 +393,10 @@ cat(substr(as.character(trail), 1, 1200), "\n... [truncated for display]")
 #> - **Assumption Specification Hash:** `67a39bb736d40bf6fbf1d0840fe417ba43247a444c6bf36b44dd1b3036019ce3`
 #> - **Completed Dataset Checksums:**
 #> 
-#>   - Completion `m=1`: `cc84765505f9b1b3550973ba9fe392eb1b80bc623aaa095e6802dca20ae8d5a7`
-#>   - Completion `m=2`: `51ba3565b86d4619a0ccae7bf978f3748b2c80ec23a72bc00563c26f26fc22ad`
-#>   - Completion `m=3`: `3313ab9c8b71581798aad4e0988ba367e48a9cce93aa1e2369d7a67e465f6807`
-#>   - Completion `m=4`: `fc964c70c9afb108b094f5dadd34cf9c248a6747deeef550682b3e668b7ee4ba`
+#>   - Completion `m=1`: `8ef2b8d2867dfa4ee5d5ae1f37e50ed1d53311f7072526366d87db4c952449fa`
+#>   - Completion `m=2`: `a1acae8ad1bb60ee1e57369489a9238f4bd907b66f4f24d51be193411e55408f`
+#>   - Completion `m=3`: `7907a5830cb9ea08ed0e179edefdb60d4efaa13cfa875aabf453cac7fa45f35d`
+#>   - Completion `m=4`: `c26de5f7d2ee84fd5552c052bf253735147eb3852f12d0c5c77384d8ac7eba1a`
 #> 
 #> ## 2. Cohort Specification & Imputation Profile
 #> 
@@ -493,11 +494,11 @@ This table summarizes what the package’s own tests found. The
 [README](https://github.com/patrickiben/catmech#readme) gives the
 evidence, its limits and the cases where it was inconclusive.
 
-| Scenario / Error Pattern                                              | Recommended Method                                                                                              | Rationale & Benchmark Findings                                                                                                                                                                                                                                                                      |
-|-----------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Subtle or diffuse errors** (transcription slips, calibration drift) | `catmech_reference(use_recorded = TRUE)`                                                                        | On real recording differences (ClinicalTrials.gov and NHANES), linear MI matched or beat the contamination model, with fewer assumptions.                                                                                                                                                           |
-| **Gross / separable spikes** (10x decimal errors, unit confusion)     | [`catmech_contamination()`](https://patrickiben.github.io/catmech/reference/catmech_contamination.md)           | The contamination mixture model explicitly estimates per-record error probability, achieving 94.0% coverage vs. 64.7% for linear MI under gross synthetic errors.                                                                                                                                   |
-| **Multi-center / clustered sites**                                    | `catmech_reference(use_recorded = TRUE)` + `cluster = "site"` in the pooling function                           | The pooled variance is a delete-one-cluster jackknife (`cv3`) for linear models. `catmech_reference(cluster = )` is experimental, came out PARTIAL in its planned tests, and biased slopes when the audited value was a predictor, so use it only as a check when the audited value is the outcome. |
-| **Audit size planning**                                               | `catmech_audit_power(N, target_ratio)`                                                                          | Rough and not validated; its default factor is optimistic, so also read its linear-imputation figure. [`catmech_audit_plan()`](https://patrickiben.github.io/catmech/reference/catmech_audit_plan.md) returned NO-GO.                                                                               |
-| **Sensitivity check across strategies**                               | [`catmech_compare_strategies()`](https://patrickiben.github.io/catmech/reference/catmech_compare_strategies.md) | Compares validation subsample, naive analysis, linear MI, and contamination model side by side, imputing with the outcome included.                                                                                                                                                                 |
-| **Provenance**                                                        | [`catmech_audit_trail()`](https://patrickiben.github.io/catmech/reference/catmech_audit_trail.md)               | Records SHA-256 hashes of the input data, settings and completions with the pooled results. Supports documentation; does not establish FDA 21 CFR Part 11 or ICH E9 compliance.                                                                                                                     |
+| Scenario / Error Pattern | Recommended Method | Rationale & Benchmark Findings |
+|----|----|----|
+| **Subtle or diffuse errors** (transcription slips, calibration drift) | `catmech_reference(use_recorded = TRUE)` | On real recording differences (ClinicalTrials.gov and NHANES), linear MI matched or beat the contamination model, with fewer assumptions. |
+| **Gross / separable spikes** (10x decimal errors, unit confusion) | [`catmech_contamination()`](https://patrickiben.github.io/catmech/reference/catmech_contamination.md) | The contamination mixture model explicitly estimates per-record error probability, achieving 94.0% coverage vs. 64.7% for linear MI under gross synthetic errors. |
+| **Multi-center / clustered sites** | `catmech_reference(use_recorded = TRUE)` + `cluster = "site"` in the pooling function | The pooled variance is a delete-one-cluster jackknife (`cv3`) for linear models. `catmech_reference(cluster = )` is experimental, came out PARTIAL in its planned tests, and biased slopes when the audited value was a predictor, so use it only as a check when the audited value is the outcome. |
+| **Audit size planning** | `catmech_audit_power(N, target_ratio)` | Rough and not validated; its default factor is optimistic, so also read its linear-imputation figure. [`catmech_audit_plan()`](https://patrickiben.github.io/catmech/reference/catmech_audit_plan.md) returned NO-GO. |
+| **Sensitivity check across strategies** | [`catmech_compare_strategies()`](https://patrickiben.github.io/catmech/reference/catmech_compare_strategies.md) | Compares validation subsample, naive analysis, linear MI, and contamination model side by side, imputing with the outcome included. |
+| **Provenance** | [`catmech_audit_trail()`](https://patrickiben.github.io/catmech/reference/catmech_audit_trail.md) | Records SHA-256 hashes of the input data, settings and completions with the pooled results. Supports documentation; does not establish FDA 21 CFR Part 11 or ICH E9 compliance. |
