@@ -9,7 +9,7 @@ catmech_holdout_check(
   folds = 5L,
   m = 40L,
   level = 0.9,
-  seed = 1L,
+  seed = NULL,
   fold_by = c("row", "cluster")
 )
 }
@@ -22,7 +22,9 @@ catmech_holdout_check(
 
 \item{level}{Nominal central coverage level, between zero and one.}
 
-\item{seed}{Nonnegative integer seed. Caller RNG is preserved.}
+\item{seed}{`NULL` (the default) uses the session's random-number stream, so calling
+[set.seed()] first reproduces the run, and repeated calls differ. A nonnegative integer
+sets the seed for this call only and then restores the caller's stream.}
 
 \item{fold_by}{`"row"` (default) for stratified row-level cross-validation, or
 `"cluster"` for cluster-level holdout cross-validation where all reference rows in

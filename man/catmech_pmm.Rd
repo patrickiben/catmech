@@ -13,7 +13,7 @@ catmech_pmm(
   flag_no = "No",
   donors = 5L,
   m = 20L,
-  seed = 1L
+  seed = NULL
 )
 }
 \arguments{
@@ -35,7 +35,10 @@ imputation is needed, fewer trusted observations than `donors` is an error.}
 
 \item{m}{Number of completions, at least two.}
 
-\item{seed}{Nonnegative integer seed. The caller's RNG state is restored.}
+\item{seed}{`NULL` (the default) uses the session's random-number stream, so calling
+[set.seed()] first reproduces the run, and repeated calls differ. A nonnegative integer
+sets the seed for this call only and then restores the caller's stream. The manifest
+records the seed, or `NA` when none was given.}
 }
 \value{
 A `catmech_result`. The `mids` adapter stores a masked target as its

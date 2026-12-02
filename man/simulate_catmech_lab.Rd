@@ -6,7 +6,7 @@
 \usage{
 simulate_catmech_lab(
   n = 300L,
-  seed = 1L,
+  seed = NULL,
   corruption_probability = 1,
   missing_rate = 0.2,
   flag_rate = 0.1,
@@ -18,7 +18,9 @@ simulate_catmech_lab(
 \arguments{
 \item{n}{Number of rows, at least 20.}
 
-\item{seed}{Nonnegative integer seed, with caller RNG restored.}
+\item{seed}{`NULL` (the default) uses the session's random-number stream, so calling
+[set.seed()] first reproduces the run, and repeated calls differ. A nonnegative integer
+sets the seed for this call only and then restores the caller's stream.}
 
 \item{corruption_probability}{Probability of corruption conditional on a flag.}
 

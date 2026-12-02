@@ -5,7 +5,9 @@
 #' actual corruption. category_error_rate deliberately violates the package's
 #' exact-category assumption. Truth fields must never enter imputation predictors.
 #' @param n Number of rows, at least 20.
-#' @param seed Nonnegative integer seed, with caller RNG restored.
+#' @param seed `NULL` (the default) uses the session's random-number stream, so calling
+#'   [set.seed()] first reproduces the run, and repeated calls differ. A nonnegative integer
+#'   sets the seed for this call only and then restores the caller's stream.
 #' @param corruption_probability Probability of corruption conditional on a flag.
 #' @param missing_rate Probability the continuous value is missing (MCAR).
 #' @param flag_rate Flag probability among observed measurements.
@@ -18,22 +20,21 @@
 #' dat <- simulate_catmech_lab(n = 50, seed = 123)
 #' head(dat)
 #' @export
-simulate_catmech_lab <- function(n = 300L, seed = 1L, corruption_probability = 1,
+simulate_catmech_lab <- function(n = 300L, seed = NULL, corruption_probability = 1,
                                 missing_rate = 0.2, flag_rate = 0.1,
                                 category_error_rate = 0,
                                 error_distribution = c("normal", "heavy_tailed"),
                                 thresholds = c(-Inf, 5.5, 7, Inf)) {
   check_count(n, "n", 20L)
-  check_count(seed, "seed", 0L)
+  check_seed(seed)
   check_probability(corruption_probability, "corruption_probability")
   check_probability(missing_rate, "missing_rate")
   check_probability(flag_rate, "flag_rate")
   check_probability(category_error_rate, "category_error_rate")
   error_distribution <- match.arg(error_distribution)
   make_interval_bounds(thresholds, c("Low", "Medium", "High"))
-  restore <- preserve_rng()
-  on.exit(restore(), add=TRUE)
-  set.seed(seed)
+  restore <- use_seed(seed)
+  on.exit(restore(), add = TRUE)
   age <- stats::rnorm(n, 50, 10)
   sex <- factor(sample(c("F", "M"), n, replace=TRUE), levels=c("F", "M"))
   inflammation <- stats::rnorm(n, 2, 1)

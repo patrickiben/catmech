@@ -16,7 +16,7 @@ catmech_audit_plan(
   conf_level = 0.95,
   bootstrap = 500L,
   m = 20L,
-  seed = 1L
+  seed = NULL
 )
 }
 \arguments{
@@ -46,7 +46,9 @@ one. Default 1.25, meaning within 25\% of the full-audit width.}
 
 \item{m}{Imputations for the pilot's own fits, at least two.}
 
-\item{seed}{Nonnegative integer seed. The caller's RNG state is restored.}
+\item{seed}{`NULL` (the default) uses the session's random-number stream, so calling
+[set.seed()] first reproduces the run, and repeated calls differ. A nonnegative integer
+sets the seed for this call only and then restores the caller's stream.}
 }
 \value{
 A list with:

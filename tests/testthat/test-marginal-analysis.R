@@ -427,4 +427,15 @@ test_that("catmech_marginal_sensitivity_grid computes 2-axis statistics and form
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
   expect_silent(plot(grid_refit))
+
+  # A base fit run without a seed records NA. The refits then draw from the session's stream
+  # rather than failing on the NA seed.
+  unseeded <- fit1
+  unseeded$manifest$seed <- NA_integer_
+  set.seed(31)
+  grid_unseeded <- catmech_marginal_sensitivity_grid(
+    fit = unseeded, term = "x", prior_scales = c(1, 2), regression_scales = 10
+  )
+  expect_true(grid_unseeded$complete)
+  expect_true(is.finite(grid_unseeded$statistic))
 })

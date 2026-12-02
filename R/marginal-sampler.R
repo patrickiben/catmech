@@ -119,9 +119,9 @@ catmech_marginal_interweave_ratio <- function(y, subj, mu, u, sigma, psi, j, eta
 # HW auxiliaries. This internal hook lets tests use inverse-Wishart/matrix-normal
 # reference calculations without reproducing the implementation's Gibbs chain.
 catmech_marginal_factorized_draw <- function(values, auxiliary, regression_scale = 10,
-                                            n = 10000L, seed = 1L) {
+                                            n = 10000L, seed = NULL) {
   check_count(n, "n", 1L)
-  check_count(seed, "seed", 1L)
+  check_seed(seed, 1L)
   if (!is.matrix(values) || !is.numeric(values) || is.complex(values) ||
       ncol(values) < 2L || nrow(values) < 1L || any(!is.finite(values)) ||
       !is.numeric(auxiliary) || is.complex(auxiliary) || length(auxiliary) != ncol(values) ||
@@ -130,23 +130,21 @@ catmech_marginal_factorized_draw <- function(values, auxiliary, regression_scale
       !is.finite(regression_scale) || regression_scale <= 0 ||
       !is.finite(regression_scale^2) || regression_scale^2 == 0 || !is.finite(1 / regression_scale^2))
     stop("Malformed conditional covariance oracle input.", call. = FALSE)
-  restore <- preserve_rng()
+  restore <- use_seed(seed)
   on.exit(restore(), add = TRUE)
-  set.seed(seed)
   .Call("catmech_marginal_factor_cpp", values, auxiliary, regression_scale,
     as.integer(n), PACKAGE = "catmech")
 }
 
-catmech_marginal_hw_draw <- function(n, dimension, scale = 1, seed = 1L) {
+catmech_marginal_hw_draw <- function(n, dimension, scale = 1, seed = NULL) {
   check_count(n, "n", 1L)
   check_count(dimension, "dimension", 1L)
-  check_count(seed, "seed", 1L)
+  check_seed(seed, 1L)
   if (!is.numeric(scale) || is.complex(scale) || length(scale) != 1L ||
       !is.finite(scale) || scale <= 0)
     stop("scale must be a positive finite number.", call. = FALSE)
-  restore <- preserve_rng()
+  restore <- use_seed(seed)
   on.exit(restore(), add = TRUE)
-  set.seed(seed)
   .Call("catmech_marginal_hw_cpp", as.integer(n), as.integer(dimension), scale,
     PACKAGE = "catmech")
 }

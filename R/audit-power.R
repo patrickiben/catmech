@@ -41,7 +41,9 @@
 #' @param fractions Numeric vector of audit fractions to evaluate, strictly between 0 and 1.
 #'   Defaults to `seq(0.02, 0.40, by = 0.02)`.
 #' @param n_sim Number of Monte Carlo draws of \eqn{k} (default 2000).
-#' @param seed Optional integer seed for reproducible draws.
+#' @param seed `NULL` (the default) uses the session's random-number stream, so calling
+#'   [set.seed()] first reproduces the run, and repeated calls differ. A nonnegative integer
+#'   sets the seed for this call only and then restores the caller's stream.
 #' @return An object of class `catmech_audit_power` containing:
 #'   \item{table}{Data frame of evaluated audit fractions, audit sizes, expected width ratios
 #'     with 95\% ranges, and `power`, the share of \eqn{k} draws meeting `target_ratio`.}
@@ -62,7 +64,7 @@ catmech_audit_power <- function(plan = NULL, N = NULL, target_ratio = 1.25,
                                 power_target = 0.80, error_rate = 0.15,
                                 correlation = 0.85, r_squared = 0.30,
                                 fractions = seq(0.02, 0.40, by = 0.02),
-                                n_sim = 2000L, seed = 42L) {
+                                n_sim = 2000L, seed = NULL) {
   if (!is.numeric(target_ratio) || length(target_ratio) != 1L || !is.finite(target_ratio) || target_ratio <= 1)
     stop("target_ratio must be a single number strictly greater than 1.", call. = FALSE)
   if (!is.numeric(power_target) || length(power_target) != 1L || !is.finite(power_target) ||
