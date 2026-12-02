@@ -20,6 +20,8 @@ to a specific number within a function (R/contamination.R). In this version:
   R 4.5.3 (GitHub Actions)
 * Windows Server 2025 (x86_64-w64-mingw32), R-devel (2026-11-17 r90926 ucrt) and
   R 4.6.2 ucrt (GitHub Actions)
+* Windows Server 2022 (x86_64-w64-mingw32), R-devel (2026-11-17 r90926 ucrt)
+  (win-builder)
 
 ## R CMD check results
 
