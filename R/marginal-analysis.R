@@ -370,7 +370,10 @@ catmech_marginal_sensitivity_grid <- function(fit, term = NULL, formula = NULL,
     spec <- base_fit$spec
     orig <- base_fit$original
     m <- base_fit$manifest$m
+    # Refit with the base fit's seed, so the scenarios share its random draws. A base fit run without a seed
+    # recorded NA, and then each refit draws from the session's stream instead.
     seed <- base_fit$manifest$seed
+    if (is.null(seed) || is.na(seed)) seed <- NULL
     ctrl <- spec$joint_control
     if (!is.list(ctrl)) ctrl <- list()
     base_ps <- if (!is.null(ctrl$prior_scale)) ctrl$prior_scale else 1

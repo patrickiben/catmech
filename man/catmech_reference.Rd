@@ -12,7 +12,7 @@ catmech_reference(
   method = c("normal", "pmm", "pmm_abb"),
   donors = 5L,
   m = 20L,
-  seed = 1L,
+  seed = NULL,
   use_recorded = FALSE,
   cluster = NULL,
   cluster_model = c("moment", "joint", "joint_marginal"),
@@ -43,7 +43,10 @@ normal method. Fewer reference observations than donors is an error when needed.
 
 \item{m}{Number of completions, at least two.}
 
-\item{seed}{Nonnegative integer seed, with caller RNG restored.}
+\item{seed}{`NULL` (the default) uses the session's random-number stream, so calling
+[set.seed()] first reproduces the run, and repeated calls differ. A nonnegative integer
+sets the seed for this call only and then restores the caller's stream. The manifest
+records the seed, or `NA` when none was given.}
 
 \item{use_recorded}{For `method = "normal"`, also use the recorded value as a linear
 predictor. Records with a recorded value are imputed from a model fitted on

@@ -26,7 +26,10 @@
 #'   probabilities must come from external validation or declared sensitivity
 #'   assumptions; this function does not estimate them or their uncertainty.
 #' @param m Number of completions, at least two.
-#' @param seed Nonnegative integer seed. The caller's RNG state is restored.
+#' @param seed `NULL` (the default) uses the session's random-number stream, so calling
+#'   [set.seed()] first reproduces the run, and repeated calls differ. A nonnegative integer
+#'   sets the seed for this call only and then restores the caller's stream. The manifest
+#'   records the seed, or `NA` when none was given.
 #' @param burnin Discarded Gibbs iterations per chain.
 #' @param iterations Retained diagnostic iterations per chain, at least 100
 #'   when informative categories require Gibbs sampling.
@@ -77,7 +80,7 @@ catmech_model <- function(data, value, predictors, flag = NULL,
                            flag_yes = "Yes", flag_no = "No",
                            category = NULL, thresholds = NULL, levels = NULL,
                            category_mode = c("ignore", "exact", "noisy"),
-                           confusion = NULL, m = 20L, seed = 1L,
+                           confusion = NULL, m = 20L, seed = NULL,
                            burnin = 200L, iterations = 400L, chains = 4L) {
   category_mode <- match.arg(category_mode)
   if (category_mode == "ignore" && !is.null(confusion))
@@ -107,7 +110,7 @@ catmech_model <- function(data, value, predictors, flag = NULL,
   if (length(setdiff(needed, names(data))))
     stop("Missing data columns: ", paste(setdiff(needed, names(data)), collapse = ", "), call. = FALSE)
   check_count(m, "m", 2L)
-  check_count(seed, "seed", 0L)
+  check_seed(seed)
   check_count(burnin, "burnin", 0L)
   check_count(iterations, "iterations", 1L)
   check_count(chains, "chains", 1L)
@@ -171,9 +174,8 @@ catmech_model <- function(data, value, predictors, flag = NULL,
     stop("Informative-category Gibbs sampling requires iterations >= 100 and chains >= 4.", call. = FALSE)
   if (use_gibbs && m > iterations * chains)
     stop("m cannot exceed the number of retained Gibbs draws.", call. = FALSE)
-  restore <- preserve_rng()
+  restore <- use_seed(seed)
   on.exit(restore(), add = TRUE)
-  set.seed(as.integer(seed))
   completed_y <- matrix(NA_real_, nrow = n, ncol = m)
   parameter_names <- c(paste0("beta:", colnames(X)), "sigma")
   if (!use_gibbs) {
@@ -308,7 +310,7 @@ catmech_model <- function(data, value, predictors, flag = NULL,
     assumption_hash = catmech_hash(spec),
     data_hash = digest::digest(serialize(data, NULL, version = 2), algo = "sha256", serialize = FALSE),
     data_hash_format = "R serialization version 2; environment-dependent data fingerprint",
-    predictors = predictors, m = as.integer(m), seed = as.integer(seed), rng_kind = RNGkind(),
+    predictors = predictors, m = as.integer(m), seed = recorded_seed(seed), rng_kind = RNGkind(),
     burnin = if (use_gibbs) burnin else 0L, iterations = if (use_gibbs) iterations else m,
     chains = if (use_gibbs) chains else 0L,
     package_version = as.character(utils::packageVersion("catmech")),

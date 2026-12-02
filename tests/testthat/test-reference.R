@@ -121,10 +121,11 @@ test_that("both PMM APIs restore RNG and retain public call provenance", {
   d <- reference_fixture()
   set.seed(941)
   before <- .Random.seed
-  fit <- catmech_pmm(d, "lab_value", c("age", "outcome"), flag = "outlier_flag", m = 2)
+  # An explicit seed is set for the call and the caller's stream restored; seed = NULL is in test-seeds.R.
+  fit <- catmech_pmm(d, "lab_value", c("age", "outcome"), flag = "outlier_flag", m = 2, seed = 5)
   expect_identical(.Random.seed, before)
   expect_identical(fit$mids$call[[1]], as.name("catmech_pmm"))
-  fit <- catmech_reference(d, "lab_value", "gold", c("age", "outcome"), method = "pmm", m = 2)
+  fit <- catmech_reference(d, "lab_value", "gold", c("age", "outcome"), method = "pmm", m = 2, seed = 5)
   expect_identical(.Random.seed, before)
   expect_identical(fit$mids$call[[1]], as.name("catmech_reference"))
   expect_identical(fit$manifest$claim_level, "sensitivity_only")

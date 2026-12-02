@@ -22,7 +22,9 @@
 #' @param conf_level Level of the analysis interval and of the plan's intervals.
 #' @param bootstrap Bootstrap replicates of the pilot, at least 100.
 #' @param m Imputations for the pilot's own fits, at least two.
-#' @param seed Nonnegative integer seed. The caller's RNG state is restored.
+#' @param seed `NULL` (the default) uses the session's random-number stream, so calling
+#'   [set.seed()] first reproduces the run, and repeated calls differ. A nonnegative integer
+#'   sets the seed for this call only and then restores the caller's stream.
 #' @return A list with:
 #'   \describe{
 #'     \item{`status`}{`"no_flags"` or `"review_flags"`.}
@@ -100,7 +102,7 @@
 #' @export
 catmech_audit_plan <- function(data, value, reference, predictors, formula, term,
                                fractions = c(.05, .10, .25, .50, .75), target_ratio = 1.25,
-                               conf_level = .95, bootstrap = 500L, m = 20L, seed = 1L) {
+                               conf_level = .95, bootstrap = 500L, m = 20L, seed = NULL) {
   catmech_reference_inputs(data, value, predictors, m, seed, 1L, excluded = c(value, reference))
   if (!is.character(reference) || length(reference) != 1L || is.na(reference) ||
       !nzchar(reference) || !reference %in% names(data) || reference == value)
@@ -121,7 +123,7 @@ catmech_audit_plan <- function(data, value, reference, predictors, formula, term
       conf_level <= 0 || conf_level >= 1)
     stop("conf_level must be strictly between zero and one.", call. = FALSE)
   check_count(bootstrap, "bootstrap", 100L)
-  if (seed > .Machine$integer.max - 3L) stop("seed is too large.", call. = FALSE)
+  if (!is.null(seed) && seed > .Machine$integer.max - 3L) stop("seed is too large.", call. = FALSE)
   fractions <- sort(fractions)
   W <- data[[value]]
   known <- !is.na(gold)
@@ -167,7 +169,9 @@ catmech_audit_plan <- function(data, value, reference, predictors, formula, term
       " robust SDs of the reference, and the most extreme recorded value is ", round(gross$recorded_z, 1),
       " robust SDs from the median. These can distort a linear fit, and linear MI failed in the synthetic gross-error cell. Do not rely on this plan until catmech_recording_audit() has been reviewed; catmech_contamination() is the alternative."))
 
-  restore <- preserve_rng()
+  # The pilot fits and the bootstrap use seed, seed + 2 and seed + 3 when a seed is given, and the session's
+  # stream otherwise. The caller's stream is restored only when a seed was given.
+  restore <- if (is.null(seed)) function() invisible(NULL) else preserve_rng()
   on.exit(restore(), add = TRUE)
   fit_width <- function(use_recorded, fit_seed) {
     # The planner raises its own no_disagreements flag for the case these would warn about.
@@ -178,8 +182,8 @@ catmech_audit_plan <- function(data, value, reference, predictors, formula, term
          full_width = 2 * stats::qt((1 + conf_level) / 2, n - ncol(analysis$D0)) * sqrt(row$within_variance),
          note = if (use_recorded) fit$spec$recorded_fit else NA_character_)
   }
-  pilot_fit <- fit_width(TRUE, as.integer(seed))
-  discard_fit <- fit_width(FALSE, as.integer(seed) + 2L)
+  pilot_fit <- fit_width(TRUE, offset_seed(seed, 0L))
+  discard_fit <- fit_width(FALSE, offset_seed(seed, 2L))
 
   fit_rows <- which(known)
   point <- catmech_audit_imputation(fit_rows, G, G0, gold, recorded)
@@ -191,7 +195,7 @@ catmech_audit_plan <- function(data, value, reference, predictors, formula, term
   classical <- catmech_audit_k_classical(analysis, fit_rows, G, G0, gold, recorded, point, known)
   classical0 <- catmech_audit_k_classical(analysis, fit_rows, NULL, G0, gold, recorded, point0, known)
 
-  set.seed(as.integer(seed) + 3L)
+  if (!is.null(seed)) set.seed(as.integer(seed) + 3L)
   records <- pmin(n, ceiling(fractions * n - 1e-8))
   draws <- catmech_audit_bootstrap(analysis, fit_rows, G, G0, gold, recorded, known, bootstrap, m, fractions, records)
   limits <- c((1 - conf_level) / 2, (1 + conf_level) / 2)

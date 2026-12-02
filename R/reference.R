@@ -15,7 +15,10 @@
 #' @param donors Positive number of nearest donors, default five. When any
 #'   imputation is needed, fewer trusted observations than `donors` is an error.
 #' @param m Number of completions, at least two.
-#' @param seed Nonnegative integer seed. The caller's RNG state is restored.
+#' @param seed `NULL` (the default) uses the session's random-number stream, so calling
+#'   [set.seed()] first reproduces the run, and repeated calls differ. A nonnegative integer
+#'   sets the seed for this call only and then restores the caller's stream. The manifest
+#'   records the seed, or `NA` when none was given.
 #' @return A `catmech_result`. The `mids` adapter stores a masked target as its
 #'   observed data; the unchanged raw measurements remain in `original`.
 #' @details
@@ -45,7 +48,7 @@
 #' @export
 catmech_pmm <- function(data, value, predictors, flag = NULL,
                         flag_yes = "Yes", flag_no = "No", donors = 5L,
-                        m = 20L, seed = 1L) {
+                        m = 20L, seed = NULL) {
   catmech_reference_inputs(data, value, predictors, m, seed, donors,
                            excluded = c(value, flag))
   scalar_name <- function(z) is.character(z) && length(z) == 1L &&
@@ -62,9 +65,8 @@ catmech_pmm <- function(data, value, predictors, flag = NULL,
   observed <- data[[value]]
   observed[masked] <- NA_real_
   X <- if (any(masked)) catmech_model_matrix(data, predictors) else NULL
-  restore <- preserve_rng()
+  restore <- use_seed(seed)
   on.exit(restore(), add = TRUE)
-  set.seed(as.integer(seed))
   draws <- catmech_reference_pmm_draws(observed, X, donors, m)
   spec <- structure(list(version = "pmm1", engine = "trusted_pmm", value = value,
     predictors = predictors,
@@ -114,7 +116,10 @@ catmech_pmm <- function(data, value, predictors, flag = NULL,
 #' @param donors Nearest-donor count for matching, default five; ignored by the
 #'   normal method. Fewer reference observations than donors is an error when needed.
 #' @param m Number of completions, at least two.
-#' @param seed Nonnegative integer seed, with caller RNG restored.
+#' @param seed `NULL` (the default) uses the session's random-number stream, so calling
+#'   [set.seed()] first reproduces the run, and repeated calls differ. A nonnegative integer
+#'   sets the seed for this call only and then restores the caller's stream. The manifest
+#'   records the seed, or `NA` when none was given.
 #' @param use_recorded For `method = "normal"`, also use the recorded value as a linear
 #'   predictor. Records with a recorded value are imputed from a model fitted on
 #'   references that also have one, and records without one from a model on the
@@ -282,7 +287,7 @@ catmech_pmm <- function(data, value, predictors, flag = NULL,
 #' @export
 catmech_reference <- function(data, value, reference, predictors,
                               method = c("normal", "pmm", "pmm_abb"), donors = 5L,
-                              m = 20L, seed = 1L, use_recorded = FALSE,
+                              m = 20L, seed = NULL, use_recorded = FALSE,
                               cluster = NULL, cluster_model = c("moment", "joint", "joint_marginal"),
                               joint_control = list()) {
   method <- match.arg(method)
@@ -317,9 +322,8 @@ catmech_reference <- function(data, value, reference, predictors,
   recorded_fit <- NULL
   joint_transform <- NULL
   cluster_uncertainty <- "random_intercept_drawn_each_imputation"
-  restore <- preserve_rng()
+  restore <- use_seed(seed)
   on.exit(restore(), add = TRUE)
-  set.seed(as.integer(seed))
   if (all(known)) {
     draws <- matrix(rep(gold, m), nrow = nrow(data), ncol = m)
     model_diagnostics <- catmech_reference_independent_diagnostics("reference_complete")
@@ -452,7 +456,7 @@ catmech_reference_inputs <- function(data, value, predictors, m, seed, donors, e
   if (any(predictors %in% excluded))
     stop("predictors must exclude the target, reference or flag role columns.", call. = FALSE)
   check_count(m, "m", 2L)
-  check_count(seed, "seed", 0L)
+  check_seed(seed)
   check_count(donors, "donors", 1L)
   px <- data[predictors]
   if (anyNA(px) || any(!vapply(px, function(z) {
@@ -513,12 +517,12 @@ catmech_reference_recorded_draws <- function(data, value, gold, predictors, m, s
       draws[recorded & !known, ] <- W[recorded & !known]
       note <- "recorded_kept_all_calibration_rows_agree"
     } else {
-      draws[recorded, ] <- complete_with(recorded, W, as.integer(seed))
+      draws[recorded, ] <- complete_with(recorded, W, offset_seed(seed, 0L))
     }
   }
   if (any(!recorded & !known)) {
     rows <- known | !recorded
-    completed <- complete_with(rows, NULL, as.integer(seed) + 1L)
+    completed <- complete_with(rows, NULL, offset_seed(seed, 1L))
     draws[!recorded & !known, ] <- completed[!recorded[rows] & !known[rows], , drop = FALSE]
   }
   list(draws = draws, note = note)
@@ -735,7 +739,7 @@ catmech_reference_assemble <- function(data, value, predictors, observed, draws,
     assumption_hash = catmech_hash(spec),
     data_hash = digest::digest(serialize(data, NULL, version = 2), algo = "sha256", serialize = FALSE),
     data_hash_format = "R serialization version 2; environment-dependent data fingerprint",
-    predictors = predictors, m = as.integer(m), seed = as.integer(seed), rng_kind = RNGkind(),
+    predictors = predictors, m = as.integer(m), seed = recorded_seed(seed), rng_kind = RNGkind(),
     imputed_rows = which(masked),
     adapter_input = "trusted/reference target values with all unavailable targets masked",
     package_version = as.character(utils::packageVersion("catmech")),

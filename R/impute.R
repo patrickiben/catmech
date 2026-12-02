@@ -14,7 +14,10 @@
 #'   Use character(0) for an intercept-only model. The category, target and flag
 #'   cannot be predictors. Category information restricts the donor support.
 #' @param m Number of completed datasets, at least 2.
-#' @param seed Nonnegative integer random seed. The caller's RNG is restored.
+#' @param seed `NULL` (the default) uses the session's random-number stream, so calling
+#'   [set.seed()] first reproduces the run, and repeated calls differ. A nonnegative integer
+#'   sets the seed for this call only and then restores the caller's stream. The manifest
+#'   records the seed, or `NA` when none was given.
 #' @return A catmech_result containing original, completed, mids, audit,
 #'   diagnostics, spec and manifest. mids is an analysis adapter created from
 #'   the supplied completions, not evidence of mice chain convergence.
@@ -27,10 +30,10 @@
 #'   conflict_policy = "reconstruct")
 #' fit <- catmech_impute(d, s, c("age", "sex", "inflammation", "outcome"), m = 3)
 #' fit$diagnostics
-catmech_impute <- function(data, spec, predictors, m = 20L, seed = 1L) {
+catmech_impute <- function(data, spec, predictors, m = 20L, seed = NULL) {
   spec <- validate_spec(spec)
   check_count(m, "m", 2L)
-  check_count(seed, "seed", 0L)
+  check_seed(seed)
   if (!is.data.frame(data) || nrow(data) < 2L || anyNA(names(data)) || anyDuplicated(names(data)) ||
       any(!nzchar(names(data)))) stop("data must have at least two rows and unique nonempty column names.", call. = FALSE)
   if (any(c(".imp", ".id") %in% names(data))) stop(".imp and .id are reserved column names.", call. = FALSE)
@@ -77,9 +80,8 @@ catmech_impute <- function(data, spec, predictors, m = 20L, seed = 1L) {
     if (any(constant)) stop("Remove constant predictors: ", paste(names(px)[constant], collapse=", "), call.=FALSE)
     x <- stats::model.matrix(~ ., data = px)[, -1L, drop = FALSE]
   } else x <- matrix(numeric(0), nrow = nrow(data), ncol = 0L)
-  restore <- preserve_rng()
+  restore <- use_seed(seed)
   on.exit(restore(), add = TRUE)
-  set.seed(as.integer(seed))
   completed <- vector("list", m)
   audits <- vector("list", m)
   for (j in seq_len(m)) {
@@ -130,7 +132,7 @@ catmech_impute <- function(data, spec, predictors, m = 20L, seed = 1L) {
   manifest <- list(schema_version = "1", assumption_hash = catmech_hash(spec),
     data_hash = digest::digest(serialize(data, NULL, version = 2), algo = "sha256", serialize = FALSE),
     data_hash_format = "R serialization version 2; environment-dependent data fingerprint",
-    predictors = predictors, m = as.integer(m), seed = as.integer(seed),
+    predictors = predictors, m = as.integer(m), seed = recorded_seed(seed),
     rng_kind = RNGkind(), package_version = as.character(utils::packageVersion("catmech")),
     r_version = as.character(getRversion()), mice_version = as.character(utils::packageVersion("mice")),
     claim_level = "assumption_based_sensitivity", identification = "not_identified",
@@ -150,6 +152,28 @@ preserve_rng <- function() {
       rm(".Random.seed", envir = .GlobalEnv)
   }
 }
+
+# Seeds follow CRAN's policy: a function sets the seed only when its caller passes one. With seed = NULL
+# it uses the session's random-number stream as it stands, so set.seed() before a call reproduces it and
+# repeated calls differ. With a number it sets that seed for the call and restores the caller's stream.
+check_seed <- function(seed, minimum = 0L) {
+  if (!is.null(seed)) check_count(seed, "seed", minimum)
+  invisible(seed)
+}
+
+use_seed <- function(seed) {
+  if (is.null(seed)) return(function() invisible(NULL))
+  restore <- preserve_rng()
+  set.seed(as.integer(seed))
+  restore
+}
+
+# The seed for a later step: the caller's seed plus an offset, or NULL to keep drawing from the session's
+# stream. Explicit seeds therefore give the same streams as before seed = NULL was allowed.
+offset_seed <- function(seed, offset) if (is.null(seed)) NULL else as.integer(seed) + as.integer(offset)
+
+# The seed as a manifest records it: the number given, or NA when the session's stream was used.
+recorded_seed <- function(seed) if (is.null(seed)) NA_integer_ else as.integer(seed)
 
 #' Write a self-contained result bundle
 #' @param result A catmech_result.

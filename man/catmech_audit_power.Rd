@@ -14,7 +14,7 @@ catmech_audit_power(
   r_squared = 0.3,
   fractions = seq(0.02, 0.4, by = 0.02),
   n_sim = 2000L,
-  seed = 42L
+  seed = NULL
 )
 }
 \arguments{
@@ -43,7 +43,9 @@ Defaults to `seq(0.02, 0.40, by = 0.02)`.}
 
 \item{n_sim}{Number of Monte Carlo draws of \eqn{k} (default 2000).}
 
-\item{seed}{Optional integer seed for reproducible draws.}
+\item{seed}{`NULL` (the default) uses the session's random-number stream, so calling
+[set.seed()] first reproduces the run, and repeated calls differ. A nonnegative integer
+sets the seed for this call only and then restores the caller's stream.}
 }
 \value{
 An object of class `catmech_audit_power` containing:

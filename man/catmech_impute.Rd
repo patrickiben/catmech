@@ -4,7 +4,7 @@
 \alias{catmech_impute}
 \title{Generate auditable sensitivity completions}
 \usage{
-catmech_impute(data, spec, predictors, m = 20L, seed = 1L)
+catmech_impute(data, spec, predictors, m = 20L, seed = NULL)
 }
 \arguments{
 \item{data}{A data.frame. The original is stored without modification.}
@@ -17,7 +17,10 @@ cannot be predictors. Category information restricts the donor support.}
 
 \item{m}{Number of completed datasets, at least 2.}
 
-\item{seed}{Nonnegative integer random seed. The caller's RNG is restored.}
+\item{seed}{`NULL` (the default) uses the session's random-number stream, so calling
+[set.seed()] first reproduces the run, and repeated calls differ. A nonnegative integer
+sets the seed for this call only and then restores the caller's stream. The manifest
+records the seed, or `NA` when none was given.}
 }
 \value{
 A catmech_result containing original, completed, mids, audit,

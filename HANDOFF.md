@@ -1,5 +1,7 @@
 # catmech v1.0.1 — Chat Handoff & Project Context Packet
 
+> Superseded on 2026-12-02 by 1.0.2, which makes every `seed` argument default to `NULL` after CRAN's review of the 1.0.1 submission. See `NEWS.md`.
+
 **Date:** November 6, 2026  
 **Repository Path:** your local clone of this repository  
 **Git Remote:** `https://github.com/patrickiben/catmech.git` (branch: `main`; run `git log -1` for the current commit)  

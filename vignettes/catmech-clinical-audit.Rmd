@@ -146,7 +146,8 @@ pwr <- catmech_audit_power(
   target_ratio = 1.25,
   power_target = 0.80,
   error_rate = 0.12,
-  correlation = 0.82
+  correlation = 0.82,
+  seed = 42
 )
 print(pwr)
 plot(pwr)

@@ -33,7 +33,10 @@
 #'   (normal-scaled-inverse-chi-squared prior for each error mean and variance,
 #'   defaults 0, 0.1, 2 and the residual SD of the reference regression).
 #' @param m Number of completions, at least two.
-#' @param seed Nonnegative integer seed, with caller RNG restored.
+#' @param seed `NULL` (the default) uses the session's random-number stream, so calling
+#'   [set.seed()] first reproduces the run, and repeated calls differ. A nonnegative integer
+#'   sets the seed for this call only and then restores the caller's stream. The manifest
+#'   records the seed, or `NA` when none was given.
 #' @param burnin Discarded Gibbs iterations per chain.
 #' @param iterations Retained iterations per chain, at least 100.
 #' @param max_iterations If the convergence screen fails, the sampler restarts with
@@ -81,7 +84,7 @@ catmech_contamination <- function(data, value, reference, predictors,
                                   corruption_strata = NULL, error_strata = NULL,
                                   agreement_tol = 0, reference_sd = 0,
                                   selection_delta = 0, prior = list(), m = 20L,
-                                  seed = 1L, burnin = 200L, iterations = 300L,
+                                  seed = NULL, burnin = 200L, iterations = 300L,
                                   max_iterations = 1200L, chains = 4L) {
   catmech_reference_inputs(data, value, predictors, m, seed, 1L,
                            excluded = c(value, reference))
@@ -120,7 +123,7 @@ catmech_contamination <- function(data, value, reference, predictors,
   agree <- catmech_contamination_agreement(W, R, agreement_tol)
   audit_by <- unique(c(corruption_strata, error_strata))
   recording_audit <- catmech_recording_audit(data, value, reference, by = audit_by,
-                                             agreement_tol = agreement_tol)
+                                             agreement_tol = agreement_tol, seed = seed)
   if (identical(recording_audit$status, "mostly_disagreeing") && reference_sd == 0)
     warning("Nearly all calibration rows disagree. The exact-recording component is then barely used; ",
             "check units, agreement_tol and reference_sd.", call. = FALSE)
@@ -128,9 +131,8 @@ catmech_contamination <- function(data, value, reference, predictors,
   X <- if (complete_reference) NULL else catmech_model_matrix(data, predictors)
   resolved <- NULL
   iterations_used <- 0L
-  restore <- preserve_rng()
+  restore <- use_seed(seed)
   on.exit(restore(), add = TRUE)
-  set.seed(as.integer(seed))
   if (complete_reference) {
     draws <- matrix(rep(R, m), nrow = nrow(data), ncol = m)
     model_diagnostics <- catmech_reference_independent_diagnostics("reference_complete")
@@ -551,6 +553,10 @@ catmech_contamination_parameter_summary <- function(traces) {
 #' @param by Optional categorical columns to compare, such as flag or site.
 #' @param agreement_tol Recorded values within this distance of the reference
 #'   count as correct. See [catmech_contamination()].
+#' @param seed Used only when an exact test of heterogeneity runs out of workspace and its
+#'   p-value is simulated. `NULL` (the default) draws that simulation from the session's
+#'   random-number stream; a nonnegative integer sets the seed for it and then restores the
+#'   caller's stream.
 #' @return A list with `status`, `overall`, `by`, `heterogeneity`, `selection` and
 #'   `notes`. Rates use Jeffreys intervals. `heterogeneity` holds exact tests of
 #'   whether the disagreement rate differs across each `by` column; it is a screen
@@ -566,7 +572,8 @@ catmech_contamination_parameter_summary <- function(traces) {
 #' audit <- catmech_recording_audit(df, value = "recorded", reference = "ref", agreement_tol = 1)
 #' print(audit)
 #' @export
-catmech_recording_audit <- function(data, value, reference, by = NULL, agreement_tol = 0) {
+catmech_recording_audit <- function(data, value, reference, by = NULL, agreement_tol = 0, seed = NULL) {
+  check_seed(seed)
   if (!is.data.frame(data)) stop("data must be a data frame.", call. = FALSE)
   if (!is.character(value) || length(value) != 1L || is.na(value) || !value %in% names(data) ||
       !is.numeric(data[[value]]) || any(!is.na(data[[value]]) & !is.finite(data[[value]])))
@@ -610,7 +617,7 @@ catmech_recording_audit <- function(data, value, reference, by = NULL, agreement
       use <- !is.na(labels)
       counts <- table(labels[use], disagree[calibration][use])
       p <- if (nrow(counts) < 2L || ncol(counts) < 2L) NA_real_ else
-        catmech_contamination_exact_test(counts)
+        catmech_contamination_exact_test(counts, seed)
       data.frame(column = column, levels = nrow(counts), p_value = p, stringsAsFactors = FALSE)
     }))
   }
@@ -734,12 +741,13 @@ plot.catmech_recording_audit <- function(x, y, col_points = "navy", ...) {
   invisible(NULL)
 }
 
-catmech_contamination_exact_test <- function(counts) {
+# When the exact test runs out of workspace, the p-value is simulated: with the caller's seed when one is
+# given, otherwise from the session's random-number stream.
+catmech_contamination_exact_test <- function(counts, seed = NULL) {
   exact <- tryCatch(stats::fisher.test(counts, workspace = 2e7)$p.value, error = function(e) NULL)
   if (!is.null(exact)) return(exact)
-  restore <- preserve_rng()
+  restore <- use_seed(seed)
   on.exit(restore(), add = TRUE)
-  set.seed(1L)
   stats::fisher.test(counts, simulate.p.value = TRUE, B = 4000L)$p.value
 }
 
@@ -754,7 +762,9 @@ catmech_contamination_exact_test <- function(counts) {
 #' @param folds Number of folds, at least two.
 #' @param m Completions per refit, at least 20, used for predictive intervals.
 #' @param level Nominal central predictive interval level.
-#' @param seed Nonnegative integer seed, with caller RNG restored.
+#' @param seed `NULL` (the default) uses the session's random-number stream, so calling
+#'   [set.seed()] first reproduces the run, and repeated calls differ. A nonnegative integer
+#'   sets the seed for this call only and then restores the caller's stream.
 #' @return A list with `status`, `summary` (one row of metrics), `rows` (one per
 #'   held-out reference), `flags`, `failures`, `advice` and `interpretation`. `advice` is
 #'   nonempty when predictions are no better than the recorded value or the stratum error
@@ -775,7 +785,9 @@ catmech_contamination_exact_test <- function(counts) {
 #' @param folds Number of folds, at least two.
 #' @param m Number of imputations per fold refit, at least twenty.
 #' @param level Nominal central coverage level, between zero and one.
-#' @param seed Nonnegative integer seed. Caller RNG is preserved.
+#' @param seed `NULL` (the default) uses the session's random-number stream, so calling
+#'   [set.seed()] first reproduces the run, and repeated calls differ. A nonnegative integer
+#'   sets the seed for this call only and then restores the caller's stream.
 #' @param fold_by `"row"` (default) for stratified row-level cross-validation, or
 #'   `"cluster"` for cluster-level holdout cross-validation where all reference rows in
 #'   held-out clusters are hidden together. Requires a clustered fit with `spec$cluster`.
@@ -789,7 +801,7 @@ catmech_contamination_exact_test <- function(counts) {
 #' chk <- catmech_holdout_check(res, folds = 2L, m = 20L, seed = 1L)
 #' print(chk)
 #' @export
-catmech_holdout_check <- function(fit, folds = 5L, m = 40L, level = 0.9, seed = 1L,
+catmech_holdout_check <- function(fit, folds = 5L, m = 40L, level = 0.9, seed = NULL,
                                   fold_by = c("row", "cluster")) {
   fold_by <- match.arg(fold_by)
   if (!inherits(fit, "catmech_result")) stop("Expected a catmech_result.", call. = FALSE)
@@ -798,7 +810,7 @@ catmech_holdout_check <- function(fit, folds = 5L, m = 40L, level = 0.9, seed = 
     stop("Hold-out checks support the contamination and normal reference workflows.", call. = FALSE)
   check_count(folds, "folds", 2L)
   check_count(m, "m", 20L)
-  check_count(seed, "seed", 0L)
+  check_seed(seed)
   if (!is.numeric(level) || length(level) != 1L || !is.finite(level) || level <= 0 || level >= 1)
     stop("level must be strictly between zero and one.", call. = FALSE)
   spec <- fit$spec
@@ -822,9 +834,8 @@ catmech_holdout_check <- function(fit, folds = 5L, m = 40L, level = 0.9, seed = 
     if (length(unique_clusters) < 2L * folds)
       stop("Too few reference clusters for this many folds.", call. = FALSE)
   }
-  restore <- preserve_rng()
+  restore <- use_seed(seed)
   on.exit(restore(), add = TRUE)
-  set.seed(as.integer(seed))
   assignment <- integer(length(rows))
   if (fold_by == "row") {
     for (g in unique(group)) {
@@ -871,7 +882,7 @@ catmech_holdout_check <- function(fit, folds = 5L, m = 40L, level = 0.9, seed = 
     hidden <- rows[assignment == fold]
     train <- data
     train[[spec$reference]][hidden] <- NA_real_
-    fitted <- tryCatch(suppressWarnings(refit(train, as.integer(seed) + fold)), error = identity)
+    fitted <- tryCatch(suppressWarnings(refit(train, offset_seed(seed, fold))), error = identity)
     if (inherits(fitted, "error")) {
       failures <- c(failures, paste0("fold ", fold, ": ", conditionMessage(fitted)))
       next

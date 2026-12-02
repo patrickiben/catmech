@@ -21,7 +21,10 @@
 #' @param family Error distribution and link function for GLM (default [stats::gaussian()] for linear models;
 #'   use [stats::binomial()] for logistic regression).
 #' @param m Number of completed datasets to impute (default 10L).
-#' @param seed Random seed for reproducible imputation (default 123L).
+#' @param seed `NULL` (the default) uses the session's random-number stream, so calling
+#'   [set.seed()] first reproduces the run, and repeated calls differ. A nonnegative integer
+#'   sets the seed for this call only and then restores the caller's stream.
+#'   The same seed is passed to each strategy.
 #' @param conf_level Confidence level (default 0.95).
 #' @param agreement_tol Tolerance for agreement audit in contamination model (default 1.0).
 #' @param cluster Optional complete cluster column. Every strategy then uses a cluster-robust
@@ -61,7 +64,7 @@
 catmech_compare_strategies <- function(data, value, reference, formula,
                                        predictors = NULL,
                                        family = stats::gaussian(),
-                                       m = 10L, seed = 123L, conf_level = 0.95,
+                                       m = 10L, seed = NULL, conf_level = 0.95,
                                        agreement_tol = 1.0, cluster = NULL, ...) {
   if (!is.data.frame(data)) stop("data must be a data frame.", call. = FALSE)
   if (!is.character(value) || length(value) != 1L || !value %in% names(data))

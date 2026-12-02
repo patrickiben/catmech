@@ -43,7 +43,7 @@ The formula must be linear in the audited value, so transform the column first r
 | Field | Meaning |
 |---|---|
 | `k$estimate` | The planning value of `k`. The `recorded` row keeps the recorded value and the `discard` row is the `catmech_reference()` default. |
-| `k$lower`, `k$upper` | Bootstrap interval for `k`, seeded, with the caller's random state restored. |
+| `k$lower`, `k$upper` | Bootstrap interval for `k`. With a `seed`, the bootstrap is seeded and the caller's random state restored; without one, it draws from the session's stream. |
 | `k$classical` | The empirical version of the ratio. See below. It is not used for planning width. |
 | `k$rubin_check` | The value implied by the pilot fit's own between-imputation variance. A large gap from `estimate` deserves a look, though this value is noisy with few imputations. |
 | `table$relative_width` | Expected width over the full-audit width. |

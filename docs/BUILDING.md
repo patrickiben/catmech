@@ -18,9 +18,9 @@ From a repository checkout with the package dependencies installed:
 
 ```sh
 R CMD build .
-R CMD INSTALL --library=/path/to/isolated/R-library catmech_1.0.1.tar.gz
+R CMD INSTALL --library=/path/to/isolated/R-library catmech_1.0.2.tar.gz
 Rscript tools/smoke-installed.R /path/to/isolated/R-library
-R CMD check --as-cran --no-manual catmech_1.0.1.tar.gz
+R CMD check --as-cran --no-manual catmech_1.0.2.tar.gz
 ```
 
 Create the isolated library directory before installing. The installed smoke
