@@ -1,10 +1,8 @@
 # catmech <img src="man/figures/logo.png" align="right" width="160" alt="catmech logo: a neon cat piloting a mech suit">
 
-**An auditable R package for regression using error-prone recorded measurements and an independently checked reference subset. Version 1.0.2.**
+**What can you learn by checking one record in four?** Suppose everyone reports their weight, but you can measure only a sample. How well can you estimate the relationship between weight and blood pressure? In the [NHANES example](#try-it), draw the audit sample in R, fill in the missing measurements and compare your estimate with the one using every measured weight.
 
-**Contextual site effects:** the explicit `joint_marginal` model estimates measurement and predictor variation together. Use `catmech_marginal_summary()` for population marginal coefficients; see the [model and assumptions](docs/JOINT_MARGINAL_METHOD.md) and [confirmation findings](validation/JOINT_MARGINAL_SYNTHESIS.md).
-
-**The question:** can you keep error-prone recorded values for precision without trusting them, and which method should you try first?
+**catmech 1.0.2** compares methods for regression with error-prone records. With 25% audits, simple linear imputation using the recorded value essentially tied the more elaborate error model on NHANES and beat it on ClinicalTrials.gov. The [Rwanda facility recount](validation/REAL_AUDIT_SYNTHESIS.md) shows why lower error alone can be a poor guide to interval reliability. The prespecified comparison there was inconclusive.
 
 ## How it works
 
@@ -20,6 +18,8 @@ Most records have a **recorded value**, which may be wrong. An **audit** checks 
 `catmech_reference(..., use_recorded = TRUE)` learns and fills in, and `catmech_pool_lm()` analyzes and combines. The other methods change how it learns: the default leaves the recorded value out of the model, `catmech_contamination()` models which records are wrong, and `cluster = ` adds a random intercept for each site. Linear imputation given the recorded value assumes the audit picked rows at random, or by the recorded value or other variables in the model; that checked values are exact; that rows are independent; and that the checked value follows a straight line in the recorded value, with normal scatter of constant size. The default also needs an audit that does not depend on the recorded value. Gross errors break the line ([where it fails](#which-method-to-start-with)).
 
 A plain-language [guide](docs/learn/index.html) and an [audit simulator](docs/learn/simulator.html) walk through the same steps. Download them and open them in a browser.
+
+**Contextual site effects:** the explicit `joint_marginal` model estimates measurement and predictor variation together. Use `catmech_marginal_summary()` for population marginal coefficients; see the [model and assumptions](docs/JOINT_MARGINAL_METHOD.md) and [confirmation findings](validation/JOINT_MARGINAL_SYNTHESIS.md).
 
 ## What the tests found
 
