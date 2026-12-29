@@ -55,9 +55,8 @@
 <img src="logo.png" class="logo" alt=""><h1 id="catmech-">catmech <a class="anchor" aria-label="anchor" href="#catmech-"></a>
 </h1>
 </div>
-<p><strong>An auditable R package for regression using error-prone recorded measurements and an independently checked reference subset. Version 1.0.2.</strong></p>
-<p><strong>Contextual site effects:</strong> the explicit <code>joint_marginal</code> model estimates measurement and predictor variation together. Use <code><a href="reference/catmech_marginal_summary.html">catmech_marginal_summary()</a></code> for population marginal coefficients; see the <a href="docs/JOINT_MARGINAL_METHOD.html">model and assumptions</a> and <a href="validation/JOINT_MARGINAL_SYNTHESIS.html">confirmation findings</a>.</p>
-<p><strong>The question:</strong> can you keep error-prone recorded values for precision without trusting them, and which method should you try first?</p>
+<p><strong>What can you learn by checking one record in four?</strong> Suppose everyone reports their weight, but you can measure only a sample. How well can you estimate the relationship between weight and blood pressure? In the <a href="#try-it">NHANES example</a>, draw the audit sample in R, fill in the missing measurements and compare your estimate with the one using every measured weight.</p>
+<p><strong>catmech 1.0.2</strong> compares methods for regression with error-prone records. With 25% audits, simple linear imputation using the recorded value essentially tied the more elaborate error model on NHANES and beat it on ClinicalTrials.gov. The <a href="validation/REAL_AUDIT_SYNTHESIS.html">Rwanda facility recount</a> shows why lower error alone can be a poor guide to interval reliability. The prespecified comparison there was inconclusive.</p>
 <div class="section level2">
 <h2 id="how-it-works">How it works<a class="anchor" aria-label="anchor" href="#how-it-works"></a>
 </h2>
@@ -77,6 +76,7 @@
 </ul>
 <p><code>catmech_reference(..., use_recorded = TRUE)</code> learns and fills in, and <code><a href="reference/catmech_pool_lm.html">catmech_pool_lm()</a></code> analyzes and combines. The other methods change how it learns: the default leaves the recorded value out of the model, <code><a href="reference/catmech_contamination.html">catmech_contamination()</a></code> models which records are wrong, and <code>cluster =</code> adds a random intercept for each site. Linear imputation given the recorded value assumes the audit picked rows at random, or by the recorded value or other variables in the model; that checked values are exact; that rows are independent; and that the checked value follows a straight line in the recorded value, with normal scatter of constant size. The default also needs an audit that does not depend on the recorded value. Gross errors break the line (<a href="#which-method-to-start-with">where it fails</a>).</p>
 <p>A plain-language <a href="docs/learn/index.html">guide</a> and an <a href="docs/learn/simulator.html">audit simulator</a> walk through the same steps. Download them and open them in a browser.</p>
+<p><strong>Contextual site effects:</strong> the explicit <code>joint_marginal</code> model estimates measurement and predictor variation together. Use <code><a href="reference/catmech_marginal_summary.html">catmech_marginal_summary()</a></code> for population marginal coefficients; see the <a href="docs/JOINT_MARGINAL_METHOD.html">model and assumptions</a> and <a href="validation/JOINT_MARGINAL_SYNTHESIS.html">confirmation findings</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="what-the-tests-found">What the tests found<a class="anchor" aria-label="anchor" href="#what-the-tests-found"></a>

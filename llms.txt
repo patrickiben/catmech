@@ -1,19 +1,19 @@
 # catmech
 
-**An auditable R package for regression using error-prone recorded
-measurements and an independently checked reference subset. Version
-1.0.2.**
+**What can you learn by checking one record in four?** Suppose everyone
+reports their weight, but you can measure only a sample. How well can
+you estimate the relationship between weight and blood pressure? In the
+[NHANES example](#try-it), draw the audit sample in R, fill in the
+missing measurements and compare your estimate with the one using every
+measured weight.
 
-**Contextual site effects:** the explicit `joint_marginal` model
-estimates measurement and predictor variation together. Use
-[`catmech_marginal_summary()`](https://patrickiben.github.io/catmech/reference/catmech_marginal_summary.md)
-for population marginal coefficients; see the [model and
-assumptions](https://patrickiben.github.io/catmech/docs/JOINT_MARGINAL_METHOD.md)
-and [confirmation
-findings](https://patrickiben.github.io/catmech/validation/JOINT_MARGINAL_SYNTHESIS.md).
-
-**The question:** can you keep error-prone recorded values for precision
-without trusting them, and which method should you try first?
+**catmech 1.0.2** compares methods for regression with error-prone
+records. With 25% audits, simple linear imputation using the recorded
+value essentially tied the more elaborate error model on NHANES and beat
+it on ClinicalTrials.gov. The [Rwanda facility
+recount](https://patrickiben.github.io/catmech/validation/REAL_AUDIT_SYNTHESIS.md)
+shows why lower error alone can be a poor guide to interval reliability.
+The prespecified comparison there was inconclusive.
 
 ## How it works
 
@@ -67,6 +67,14 @@ A plain-language
 an [audit
 simulator](https://patrickiben.github.io/catmech/docs/learn/simulator.md)
 walk through the same steps. Download them and open them in a browser.
+
+**Contextual site effects:** the explicit `joint_marginal` model
+estimates measurement and predictor variation together. Use
+[`catmech_marginal_summary()`](https://patrickiben.github.io/catmech/reference/catmech_marginal_summary.md)
+for population marginal coefficients; see the [model and
+assumptions](https://patrickiben.github.io/catmech/docs/JOINT_MARGINAL_METHOD.md)
+and [confirmation
+findings](https://patrickiben.github.io/catmech/validation/JOINT_MARGINAL_SYNTHESIS.md).
 
 ## What the tests found
 
