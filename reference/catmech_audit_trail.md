@@ -85,7 +85,7 @@ trail <- catmech_audit_trail(res, pooled = pooled)
 print(trail)
 #> # Catmech Audit Trail & Provenance Report
 #> 
-#> **Generated:** 2026-12-29T21:18:44Z UTC | **Catmech Version:** 1.0.2
+#> **Generated:** 2026-12-31T18:06:54Z UTC | **Catmech Version:** 1.0.2
 #> **R Version:** 4.6.2 | **Platform:** x86_64-pc-linux-gnu
 #> 
 #> ---

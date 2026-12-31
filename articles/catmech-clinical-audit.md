@@ -382,7 +382,7 @@ trail <- catmech_audit_trail(
 cat(substr(as.character(trail), 1, 1200), "\n... [truncated for display]")
 #> # Catmech Audit Trail & Provenance Report
 #> 
-#> **Generated:** 2026-12-29T21:19:01Z UTC | **Catmech Version:** 1.0.2
+#> **Generated:** 2026-12-31T18:07:09Z UTC | **Catmech Version:** 1.0.2
 #> **R Version:** 4.6.2 | **Platform:** x86_64-pc-linux-gnu
 #> 
 #> ---
