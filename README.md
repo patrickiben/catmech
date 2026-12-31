@@ -1,6 +1,6 @@
 # catmech <img src="man/figures/logo.png" align="right" width="160" alt="catmech logo: a neon cat piloting a mech suit">
 
-**[catmech 1.0.2 is available on CRAN](https://CRAN.R-project.org/package=catmech)** · `install.packages("catmech")` · [Citation](#citation)
+**[catmech 1.0.2 is available on CRAN](https://CRAN.R-project.org/package=catmech)** · `install.packages("catmech")` · [Package website](https://patrickiben.github.io/catmech/) · [Citation](#citation)
 
 **What can you learn by checking 25% of records?** Suppose everyone reports their weight, but you can measure only a sample. How well can you estimate the relationship between weight and blood pressure? In the [NHANES example](#try-it), draw the audit sample in R, fill in the missing measurements and compare your estimate with the result using every measured weight.
 
@@ -19,7 +19,7 @@ Most records have a **recorded value**, which may be wrong. An **audit** checks 
 
 `catmech_reference(..., use_recorded = TRUE)` learns and fills in, and `catmech_pool_lm()` analyzes and combines. The other methods change how it learns: the default leaves the recorded value out of the model, `catmech_contamination()` models which records are wrong, and `cluster = ` adds a random intercept for each site. Linear imputation given the recorded value assumes the audit picked rows at random, or by the recorded value or other variables in the model; that checked values are exact; that rows are independent; and that the checked value follows a straight line in the recorded value, with normal scatter of constant size. The default also needs an audit that does not depend on the recorded value. Gross errors break the line ([where it fails](#which-method-to-start-with)).
 
-A plain-language [guide](docs/learn/index.html) and an [audit simulator](docs/learn/simulator.html) walk through the same steps. Download them and open them in a browser.
+Read the [plain-language guide](https://patrickiben.github.io/catmech/learn/index.html) or try the [audit simulator](https://patrickiben.github.io/catmech/learn/simulator.html) in your browser. The repository also includes [files for offline use](docs/learn/) and [teaching materials](education/README.md).
 
 **Contextual site effects:** the explicit `joint_marginal` model estimates measurement and predictor variation together. Use `catmech_marginal_summary()` for population marginal coefficients; see the [model and assumptions](docs/JOINT_MARGINAL_METHOD.md) and [confirmation findings](validation/JOINT_MARGINAL_SYNTHESIS.md).
 
