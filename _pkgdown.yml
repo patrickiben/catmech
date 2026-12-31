@@ -4,6 +4,10 @@ destination: _site
 template:
   bootstrap: 5
 
+# NEWS.md includes the publication date. No external release lookup needed.
+news:
+  cran_dates: false
+
 navbar:
   structure:
     left: [intro, reference, articles, news]
@@ -24,7 +28,7 @@ navbar:
       text: News
       href: news/index.html
     github:
-      icon: fab fa-github fa-lg
+      text: GitHub
       href: https://github.com/patrickiben/catmech
 
 reference:

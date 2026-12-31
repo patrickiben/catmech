@@ -1,0 +1,10 @@
+/* Long R function names and source links must fit narrow screens. */
+main h1,
+main h2,
+main dd,
+main dt,
+main p,
+.template-reference-index dt code,
+.template-reference-index dt a {
+  overflow-wrap: anywhere;
+}

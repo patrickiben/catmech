@@ -6,13 +6,19 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
 
 jobs:
   pkgdown:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - uses: r-lib/actions/setup-r@v2
         with:
@@ -23,13 +29,52 @@ jobs:
           extra-packages: any::pkgdown, any::rmarkdown, any::knitr
           needs: website
 
+      - name: Prepare the public guide and figures
+        run: |
+          # pkgdown renders extra top-level Markdown files as public pages.
+          if test -f HANDOFF.md; then mv HANDOFF.md "$RUNNER_TEMP/"; fi
+          mkdir -p pkgdown/assets/learn
+          cp docs/learn/{index.html,simulator.html,audit-sim.js,linear-mi.js} pkgdown/assets/learn/
+          cp docs/figures/how-it-works.svg pkgdown/assets/
+
       - name: Build site
-        run: pkgdown::build_site_github_pages(new_process = FALSE, install = TRUE, dest_dir = "_site")
+        env:
+          CI: "true"
+        run: |
+          # Keep the package logo local and block automatic favicon uploads.
+          stopifnot(Sys.getenv("CI") == "true")
+          trace("build_favicons", where = asNamespace("pkgdown"),
+                tracer = quote(stop("External favicon generation disabled")), print = FALSE)
+          pkgdown::build_site_github_pages(new_process = FALSE, install = TRUE, dest_dir = "_site")
         shell: Rscript {0}
 
-      - name: Deploy to GitHub Pages
-        uses: JamesIves/github-pages-deploy-action@v4
+      - name: Check the Pages artifact
+        run: |
+          cd _site
+          for file in index.html reference/index.html articles/catmech-clinical-audit.html news/index.html authors.html how-it-works.svg learn/{index.html,simulator.html,audit-sim.js,linear-mi.js}; do
+            test -s "$file"
+          done
+          grep -Fq 'CRAN.R-project.org/package=catmech' index.html
+          test ! -e HANDOFF.html
+          test ! -e HANDOFF.md
+          test ! -e favicon.ico
+
+      - uses: actions/upload-pages-artifact@v4
         with:
-          clean: false
-          branch: gh-pages
-          folder: _site
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: pkgdown
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
