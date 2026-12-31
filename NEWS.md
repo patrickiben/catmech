@@ -1,7 +1,9 @@
 # catmech 1.0.2
 
-Resubmission to CRAN. Its review of 1.0.1 asked that no function set a seed to a
-specific number. Every function now sets the seed only when its caller passes one.
+CRAN published [catmech 1.0.2](https://CRAN.R-project.org/package=catmech) on December 31, 2026.
+
+In its review of 1.0.1, CRAN asked that no function set a seed to a specific number.
+Every function now sets the seed only when its caller passes one.
 
 - Every `seed` argument now defaults to `NULL`: in `catmech_model()`, `catmech_impute()`,
   `catmech_pmm()`, `catmech_reference()`, `catmech_contamination()`,

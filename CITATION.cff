@@ -1,9 +1,12 @@
 cff-version: 1.2.0
-message: "If you use this software, cite this repository version and the underlying imputation literature."
+message: "If you use catmech, cite the R package and the underlying imputation literature."
 type: software
 title: "catmech: Auditable Model-Based Imputation and Category Sensitivity"
 version: 1.0.2
 date-released: 2026-12-02
+doi: "10.32614/CRAN.package.catmech"
+url: "https://CRAN.R-project.org/package=catmech"
+repository-code: "https://github.com/patrickiben/catmech"
 authors:
   - family-names: Iben
     given-names: Patrick

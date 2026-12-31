@@ -1,8 +1,8 @@
 # Fact check
 
-Written by [`fact_check.py`](fact_check.py). Last run: 2026-12-02. Each row recomputes the number from its source, and most sources are frozen results tables that the script only reads. The README front page and case study/PDF fail if they contain a digit or number word that no row covers. Lower README sections are checked only for explicitly listed L claims, including the fresh 0.10 confirmation results; their other numbers are not exhaustively scanned. Every listed claim must still appear in its document. Rerun with `python3 docs/case-study/fact_check.py`.
+Written by [`fact_check.py`](fact_check.py). Last run: 2026-12-31. Each row recomputes the number from its source, and most sources are frozen results tables that the script only reads. The README front page and case study/PDF fail if they contain a digit or number word that no row covers. Lower README sections are checked only for explicitly listed L claims, including the fresh 0.10 confirmation results; their other numbers are not exhaustively scanned. Every listed claim must still appear in its document. Rerun with `python3 docs/case-study/fact_check.py`.
 
-**Result: all 118 claims match their sources.** PDF: 1 page, generated from the current `CASE_STUDY.md`. Relative links and README tool paths checked: 175, 0 broken. External DOI links were not checked, because this check stays offline. Negative controls: a changed number, an added number, an added number word, a wrong claim value, an unnegated publication claim, a listed term and broken links were all caught.
+**Result: all 118 claims match their sources.** PDF: 1 page, generated from the current `CASE_STUDY.md`. Relative links and README tool paths checked: 178, 0 broken. External DOI links were not checked, because this check stays offline. Negative controls: a changed number, an added number, an added number word, a wrong claim value, an unnegated publication claim, a listed term and broken links were all caught.
 
 ## README.md front page
 
@@ -185,7 +185,10 @@ Written by [`fact_check.py`](fact_check.py). Last run: 2026-12-02. Each row reco
 | On ClinicalTrials.gov both values are sponsor-entered, so the reference is not independent truth | `validation/REAL_DATA_SYNTHESIS.md` | Supported |
 | Simulation data are synthetic, and the primary cells favor the model | `validation/CONTAMINATION_SYNTHESIS.md` | Supported |
 | No new statistical method is claimed | `docs/ASSESSMENT.md` | Supported |
-| Not on CRAN, with no outside peer review or clinical validation | `docs/GITHUB.md` | Supported |
+| CRAN release date and package link | `docs/GITHUB.md` | Supported |
+| The README links to the CRAN release | `README.md` | Supported |
+| The package DOI is recorded for citation | `CITATION.cff` | Supported |
+| The methods and results lack independent peer review and clinical validation | `README.md` | Supported |
 | Linear MI is the recommended start and a supported option | `docs/ASSESSMENT.md` | Supported |
 | The model could not tell which records were wrong | `validation/REAL_DATA_SYNTHESIS.md` | Supported |
 | Every study had a written plan first, with earlier looks disclosed | `validation/v0.7.1-VALIDATION.md` | Supported |

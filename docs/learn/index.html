@@ -117,6 +117,7 @@ dd { margin: 2px 0 0; font-size: 14.5px; color: var(--text); }
 .how-fig .copy { fill: var(--fig-copy); stroke: var(--fig-cell); } .how-fig .bar { stroke: var(--muted); } .how-fig .dot { fill: var(--muted); }
 .how-fig .final { stroke: var(--accent); } .how-fig .finaldot { fill: var(--accent); }
 pre { margin: 0; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font: 13px/1.55 var(--mono); color: var(--text); }
+#code-details pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-1); }
 table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -198,8 +199,8 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
   <div class="strip" aria-label="Package status">
     <span>Version <b>1.0.2</b></span>
     <span>Status <b>experimental</b></span>
-    <span>On CRAN <b>no</b></span>
-    <span>Independent human review <b>none</b></span>
+    <span>On CRAN <b>yes</b></span>
+    <span>Scientific peer review <b>none</b></span>
   </div>
 
   <div class="hero">
@@ -437,11 +438,15 @@ footer p { max-width: 80ch; margin: 0 0 8px; }
     <details id="code-details" open style="margin-top:14px">
       <summary>The code</summary>
       <div>
-<pre tabindex="0" aria-label="Example code"><code>install.packages(c("digest", "jsonlite", "mice", "posterior", "truncnorm", "yaml"))
-install.packages(".", repos = NULL, type = "source")   # from the repository directory
+        <p>Install catmech from CRAN. The example uses the local NHANES file if available. Otherwise it downloads the CSV from the catmech repository.</p>
+<pre tabindex="0" aria-label="Example code"><code>install.packages("catmech")
 
 library(catmech)
-d &lt;- read.csv("validation/real-data/nhanes-pool.csv")
+pool &lt;- "validation/real-data/nhanes-pool.csv"
+if (!file.exists(pool)) {
+  pool &lt;- sprintf("https://raw.githubusercontent.com/patrickiben/catmech/main/%s", pool)
+}
+d &lt;- read.csv(pool)
 d &lt;- d[d$split == "evaluation", ]
 set.seed(1)
 audited &lt;- sample(nrow(d), nrow(d) / 4)
@@ -457,7 +462,7 @@ fit &lt;- catmech_reference(d, "recorded_kg", "audit_kg",
   predictors = c("age", "sex", "race", "height", "sbp"),
   use_recorded = TRUE, m = 20, seed = 123)
 catmech_pool_lm(fit, sbp ~ recorded_kg + age + sex + race + height)</code></pre>
-        <p style="margin-top:10px">From the README. Run it from a clone of the repository, since the data path is relative to it. <code>tools/learn-guide-example.R</code> reruns it with the other methods and writes the numbers above to <code>docs/learn/qa/guide-example.txt</code>.</p>
+        <p style="margin-top:10px">In the repository, <code>tools/learn-guide-example.R</code> reruns the README example with the other methods and writes the numbers above to <code>docs/learn/qa/guide-example.txt</code>.</p>
       </div>
     </details>
   </section>
@@ -497,10 +502,10 @@ catmech_pool_lm(fit, sbp ~ recorded_kg + age + sex + race + height)</code></pre>
     <p class="kicker">Limits</p>
     <h2 id="limits-h">What this does not show</h2>
     <details open>
-      <summary>Not clinical, and not reviewed</summary>
+      <summary>Scientific and clinical limits</summary>
       <div>
         <p>No dataset here is a patient-level clinical source-data audit. The Rwanda audit holds facility counts, and on ClinicalTrials.gov both values are sponsor-entered. Simulation data are synthetic.</p>
-        <p>The methods are established, and no new statistical method is claimed. The package is not on CRAN, and it has had no outside peer review or clinical validation.</p>
+        <p>The methods are established, and no new statistical method is claimed. The methods and results have not undergone independent peer review or clinical validation.</p>
       </div>
     </details>
     <details id="ai-details" open>

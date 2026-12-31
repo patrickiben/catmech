@@ -1,8 +1,10 @@
 # catmech <img src="man/figures/logo.png" align="right" width="160" alt="catmech logo: a neon cat piloting a mech suit">
 
-**What can you learn by checking one record in four?** Suppose everyone reports their weight, but you can measure only a sample. How well can you estimate the relationship between weight and blood pressure? In the [NHANES example](#try-it), draw the audit sample in R, fill in the missing measurements and compare your estimate with the one using every measured weight.
+**[catmech 1.0.2 is available on CRAN](https://CRAN.R-project.org/package=catmech)** · `install.packages("catmech")` · [Citation](#citation)
 
-**catmech 1.0.2** compares methods for regression with error-prone records. With 25% audits, simple linear imputation using the recorded value essentially tied the more elaborate error model on NHANES and beat it on ClinicalTrials.gov. The [Rwanda facility recount](validation/REAL_AUDIT_SYNTHESIS.md) shows why lower error alone can be a poor guide to interval reliability. The prespecified comparison there was inconclusive.
+**What can you learn by checking 25% of records?** Suppose everyone reports their weight, but you can measure only a sample. How well can you estimate the relationship between weight and blood pressure? In the [NHANES example](#try-it), draw the audit sample in R, fill in the missing measurements and compare your estimate with the result using every measured weight.
+
+**catmech** compares methods for regression with error-prone records. With 25% audits, simple linear imputation using the recorded value essentially tied the more elaborate error model on NHANES and beat it on ClinicalTrials.gov. The [Rwanda facility recount](validation/REAL_AUDIT_SYNTHESIS.md) shows why lower error alone can be a poor guide to interval reliability. The prespecified comparison there was inconclusive.
 
 ## How it works
 
@@ -45,17 +47,24 @@ A plain-language [guide](docs/learn/index.html) and an [audit simulator](docs/le
 
 ## Try it
 
+Install the package from CRAN in R.
+
 ```r
-install.packages(c("Rcpp", "RcppArmadillo", "digest", "jsonlite", "mice", "pan", "posterior", "truncnorm", "yaml"))
-install.packages(".", repos = NULL, type = "source")   # from the repository directory
+install.packages("catmech")
 ```
+
+The example reads the [NHANES data](validation/real-data/nhanes-pool.csv) from a local checkout if available. Otherwise it downloads the CSV from this repository.
 
 ```r
 library(catmech)
 
 # Public NHANES data: self-reported and measured weight. Keep measured weight
 # only on a random 25% of rows, as an audit would.
-d <- read.csv("validation/real-data/nhanes-pool.csv")
+pool <- "validation/real-data/nhanes-pool.csv"
+if (!file.exists(pool)) {
+  pool <- sprintf("https://raw.githubusercontent.com/patrickiben/catmech/main/%s", pool)
+}
+d <- read.csv(pool)
 d <- d[d$split == "evaluation", ]
 set.seed(1)
 audited <- sample(nrow(d), nrow(d) / 4)
@@ -89,7 +98,7 @@ Random 25% audit, 1,000 cohorts of 600 from each evaluation pool. "Reference nor
 - **Not clinical.** No real dataset here is a patient-level clinical source-data audit. The Rwanda audit holds facility counts, the effect-size audit comes from psychology, and on ClinicalTrials.gov both values are sponsor-entered, so the reference is not independent truth. A few public datasets say nothing about transport.
 - **Synthetic simulations.** All simulation data are synthetic, and the primary cells use the error form the model assumes, which favors it.
 - **No novelty or guarantee.** The methods are established, and no new statistical method is claimed. Even the oracle covered only 91.2% on ClinicalTrials.gov.
-- **No outside review.** Not on CRAN, with no outside peer review or clinical validation. AI-assisted work is [disclosed](CONTRIBUTING.md).
+- **Scientific review.** The methods and results have not undergone independent peer review or clinical validation. AI-assisted work is [disclosed](CONTRIBUTING.md).
 
 ## Read next
 
@@ -107,12 +116,24 @@ catmech provides an inspectable, auditable workflow for data with recorded measu
 
 ## Install
 
-The [commands above](#try-it) install the dependencies and then the package. Run the second
-command from the repository directory, or build the source archive with `R CMD build .` and
-install it with `R CMD INSTALL catmech_1.0.2.tar.gz`. R 4.1 or later is required, although only R 4.6
-has been tested locally. Building from source also requires a C++17 compiler and the
-platform toolchain for R packages. GitHub Actions checks Linux, macOS and Windows. See the
-[validation record](validation/VALIDATION.md) and [source-build guide](docs/BUILDING.md).
+Use `install.packages("catmech")` in R 4.1 or later to install the [CRAN release](https://CRAN.R-project.org/package=catmech) and its dependencies. If R builds from source, you also need a C++17 compiler and the [R build tools for your platform](docs/BUILDING.md).
+
+To install the GitHub version instead, run these commands from the repository root.
+
+```r
+install.packages(c("Rcpp", "RcppArmadillo", "digest", "jsonlite", "mice", "pan", "posterior", "survival", "truncnorm", "yaml"))
+install.packages(".", repos = NULL, type = "source")
+```
+
+GitHub Actions checks Linux, macOS and Windows. See the [validation record](validation/VALIDATION.md).
+
+## Citation
+
+Iben, Patrick (2026). *catmech: Auditable Model-Based Imputation and Category Sensitivity*.
+R package version 1.0.2. [CRAN](https://CRAN.R-project.org/package=catmech), December 31, 2026.
+DOI `10.32614/CRAN.package.catmech`.
+
+Run `citation("catmech")` in R for the citation supplied with your installed version.
 
 ## Flags with no references: declare a trust policy
 
